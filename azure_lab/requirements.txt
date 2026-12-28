@@ -1,0 +1,4 @@
+azure-eventhub>=5.15,<6
+azure-eventhub-checkpointstoreblob>=1.2,<2
+azure-storage-blob>=12.24,<13
+azure-functions>=1.21,<2

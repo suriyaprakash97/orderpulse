@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderPulse • Retail Data Platform</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="topbar"><div class="brand"><span class="logo">O<span></span></span><div><strong>OrderPulse</strong><small>ARCHITECTURE LAB / 01</small></div></div>
+<div class="topmeta"><span class="tag">SYNTHETIC DATA</span><span class="tag green">LOCAL MODE · ₹0 CLOUD</span><span id="clock" class="clock">Connecting…</span></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">REFERENCE ARCHITECTURE / RETAIL</div><h1>Reliable data.<br><span>Even when it fails.</span></h1><p>Watch sales and inventory flow through a durable event system. Introduce faults and replay the source of truth without double-counting.</p></div><aside class="hero-aside"><div class="label">SYSTEM STATUS</div><div id="state" class="state"><span class="dot"></span> Awaiting data</div><div class="status-grid"><div><small>P95 TIME IN INBOX</small><strong id="latency">0 ms</strong></div><div><small>REBUILDS</small><strong id="replays">0</strong></div></div></aside></section>
+<section class="architecture" aria-label="Runtime topology">
+<div class="section-label"><span>01 / DATA FLOW</span><span>REAL LOCAL PROCESSING</span></div>
+<div class="pipeline"><div class="node"><b>01</b><strong>Retail sources</strong><small>Orders & stock snapshots</small></div><div class="arrow">→</div><div class="node"><b>02</b><strong>Durable inbox</strong><small id="queue-flow">0 pending</small></div><div class="arrow">→</div><div class="node"><b>03</b><strong>Contract & dedupe</strong><small>Transactional processor</small></div><div class="arrow">→</div><div class="node"><b>04</b><strong>Event journal</strong><small id="journal-flow">0 accepted</small></div><div class="arrow">→</div><div class="node"><b>05</b><strong>Read models</strong><small>Latest entity versions</small></div></div>
+<div class="branch"><span>↳</span> Invalid or conflicting events → <strong id="quarantine-flow">Quarantine (0)</strong> <span class="muted">| Original payload preserved for diagnosis</span></div>
+</section>
+<section class="metric-grid" aria-label="System metrics">
+<article class="metric"><span>FULFILLED SALES</span><strong id="sales">₹0</strong><small>Current fulfilled order value</small></article>
+<article class="metric"><span>ORDERS</span><strong id="orders">0</strong><small id="open-orders">0 open orders</small></article>
+<article class="metric"><span>ACCEPTED EVENTS</span><strong id="accepted">0</strong><small>Unique valid snapshots</small></article>
+<article class="metric"><span>DUPLICATES</span><strong id="duplicates">0</strong><small>Ignored, not double-counted</small></article>
+<article class="metric danger"><span>QUARANTINE</span><strong id="quarantined">0</strong><small>Invalid or conflicting input</small></article>
+</section>
+<section class="sandbox"><div><div class="eyebrow">02 / CHAOS LAB</div><h2>Make failure visible.</h2><p>Pause the worker, queue orders, resume processing, inject a duplicate or bad contract, then rebuild projections from the journal.</p></div><div class="controls"><button class="primary" data-action="seed">+ Generate 40 orders</button><button id="pause-btn" data-action="pause">Pause worker</button><button data-action="duplicate">Inject duplicate</button><button data-action="invalid">Inject invalid</button><button data-action="replay">↻ Replay journal</button></div><div class="feedback" id="feedback" role="status">Ready. Generate a scenario to begin.</div></section>
+<div class="columns">
+<section class="panel"><div class="panel-head"><div><div class="eyebrow">03 / BUSINESS VIEW</div><h2>Sales by store</h2></div><label for="tenant" class="visually-hidden">Tenant filter</label><select id="tenant"><option value="">All tenants</option></select></div><div id="stores" class="store-list"><p class="empty">Generate some orders first.</p></div></section>
+<section class="panel"><div class="panel-head"><div><div class="eyebrow">04 / SUPPLY VIEW</div><h2>Stock exposure</h2></div><span class="tag">Top risk</span></div><div class="table-scroll"><table><thead><tr><th>Store / SKU</th><th>On hand</th><th>Held</th><th>Free</th></tr></thead><tbody id="inventory"></tbody></table></div><p class="note">Stock snapshots represent on-hand quantity; open order lines represent reservations. No actual inventory updates are implied by a sale.</p></section>
+</div>
+<section class="panel journal"><div class="panel-head"><div><div class="eyebrow">05 / OPERATIONS VIEW</div><h2>Event trace</h2></div><span class="tag">Latest 40 inbox rows</span></div><div class="table-scroll"><table><thead><tr><th>Row</th><th>Outcome</th><th>Tenant</th><th>Entity / sequence</th><th>Detail</th><th>Payload</th></tr></thead><tbody id="events"></tbody></table></div></section>
+<section class="footnote"><b>Local architecture lab</b><span>SQLite WAL · versioned snapshots · rebuildable read models · no Azure credentials · no external services</span></section>
+</main>
+<dialog id="event-dialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">INBOX INSPECTOR</div><h2 id="dialog-title">Event</h2><p id="dialog-reason"></p><label for="payload">Raw event (edit only for a manual repair)</label><textarea id="payload" spellcheck="false" rows="14"></textarea><button id="repair" class="primary">Queue corrected event</button><p class="note" id="repair-note">Repairs preserve the original quarantined row and link the new inbox row to it.</p></dialog>
+<script src="/app.js" defer></script></body></html>

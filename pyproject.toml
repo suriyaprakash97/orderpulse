@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orderpulse-architecture-lab"
+version = "0.1.0"
+description = "Local-first resilient retail data platform architecture demonstration"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["orderpulse*", "azure_lab*"]
+
+[tool.setuptools.package-data]
+orderpulse = ["static/*"]
