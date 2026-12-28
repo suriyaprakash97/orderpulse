@@ -1,0 +1,45 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert=require('node:assert/strict');
+const base=process.env.ORDERPULSE_BASE || 'http://127.0.0.1:18380/';
+(async()=>{
+ const browser=await chromium.launch({headless:true, ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}), args:JSON.parse(process.env.BROWSER_ARGS_JSON || "[]")});
+ const page=await browser.newPage({viewport:{width:1440,height:1100}});
+ const errors=[],external=[];
+ page.on('pageerror',error=>errors.push(String(error)));
+ page.on('request',r=>{if(!r.url().startsWith(base))external.push(r.url());});
+ await page.goto(base,{waitUntil:'networkidle'});
+ await page.waitForFunction(()=>document.querySelector('#orders').textContent==='40');
+ await page.getByRole('button',{name:'Pause worker'}).click();
+ await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('paused'));
+ await page.getByRole('button',{name:'Generate 40 orders'}).click();
+ await page.waitForFunction(()=>document.querySelector('#queue-flow').textContent==='80 pending');
+ assert.equal(await page.locator('#orders').textContent(),'40');
+ await page.getByRole('button',{name:'Resume worker'}).click();
+ await page.waitForFunction(()=>document.querySelector('#orders').textContent==='80');
+ const sales=await page.locator('#sales').textContent();
+ await page.getByRole('button',{name:'Inject duplicate'}).click();
+ await page.waitForFunction(()=>document.querySelector('#duplicates').textContent==='1');
+ await page.getByRole('button',{name:'Inject invalid'}).click();
+ await page.waitForFunction(()=>document.querySelector('#quarantined').textContent==='1');
+ await page.locator('#events tr').filter({hasText:'quarantined'}).first().getByRole('button',{name:'View'}).click();
+ assert.equal(await page.locator('dialog').evaluate(el=>el.open),true);
+ const payload=JSON.parse(await page.locator('#payload').inputValue());payload.schema_version=1;
+ await page.locator('#payload').fill(JSON.stringify(payload,null,2));
+ await page.getByRole('button',{name:'Queue corrected event'}).click();
+ await page.waitForFunction(()=>document.querySelector('#duplicates').textContent==='2');
+ await page.getByRole('button',{name:'Replay journal'}).click();
+ await page.waitForFunction(()=>document.querySelector('#replays').textContent==='1');
+ assert.equal(await page.locator('#sales').textContent(),sales);
+ assert.equal(await page.locator('#orders').textContent(),'80');
+ await page.locator('#tenant').selectOption('northstar');
+ assert.equal(await page.locator('#stores .store').count(),2);
+ await page.locator('#tenant').selectOption('');
+ if(process.env.ORDERPULSE_SCREENSHOT){await page.setViewportSize({width:1440,height:1580});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.env.ORDERPULSE_SCREENSHOT});}
+ await page.setViewportSize({width:390,height:844});
+ 
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(external,[]);
+ console.log('Browser E2E passed: pause, queue, resume, dedupe, quarantine, correction, replay, tenant filter; zero external requests and JS errors.');
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

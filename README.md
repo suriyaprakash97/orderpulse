@@ -4,6 +4,8 @@ A hands-on architecture showcase for a fictional omnichannel retailer. Demonstra
 
 > This is an original synthetic portfolio project, not a production deployment or a client system. No real customer data or credentials are required. Cloud deployment is deliberately disabled from the demo workflow.
 
+![OrderPulse dashboard showing synthetic events, pipeline health, replay and business projections](docs/preview.png)
+
 ## Run in 30 seconds
 
 Python 3.10+; no pip dependencies, containers, Azure subscription, credentials or network services.
@@ -35,13 +37,15 @@ python -m compileall -q orderpulse azure_lab tests
 
 The tests cover malformed contracts, amount validation, duplicate and version conflicts, correction lineage, out-of-order snapshots, paused/restarted processing, rollback on database failure, replay equivalence, tenant key isolation, stock exposure and the local HTTP flow. Tenant filter is a demo view, not a production security control.
 
+**Browser verification:** a separate Chromium/Playwright check exercised pause, queue, resume, duplicate/invalid injection, correction, replay, tenant selector, mobile layout, and absence of external browser requests. To rerun, install Playwright locally (`npm install --no-save playwright`, then `npx playwright install chromium`), start a fresh DB at port 18380 with `python -m orderpulse --db data/browser-test.sqlite --port 18380 --seed`, and in another terminal run `node tests/browser.cjs`. Use a new DB path on each run; this test expects exactly 40 initial orders.
+
 ## Optional: Azure emulators (no cloud access)
 
 The default demo is portable and requires no Docker. For a more realistic integration, `compose.azure-lab.yaml` provides Microsoft's Event Hubs emulator and Azurite. All ports are localhost-only and SDK endpoints are explicitly loopback. Internet is needed for initial Docker image and package downloads, not for runtime Azure usage. **This optional profile is supplied but has not been integration-tested here (Docker unavailable).**
 
 1. Install Docker with Compose and Python. Read [Microsoft emulator license and setup guidance](https://learn.microsoft.com/en-us/azure/event-hubs/test-locally-with-event-hub-emulator) and accept the emulator license yourself if you agree. Set `ACCEPT_EULA=Y` in your shell or `.env` only then.
 2. Run `docker compose -f compose.azure-lab.yaml up -d`.
-3. In a virtual environment, install optional packages: `python -m pip install -r azure_lab/requirements.txt`. 
+3. In a virtual environment, install optional packages: `python -m pip install -r azure_lab/requirements.txt`.
 4. Start the core UI without seed: `python -m orderpulse --db data/azure-lab.sqlite`.
 5. In another terminal run `python -m azure_lab.bridge consume`, then in a third run `python -m azure_lab.bridge publish --count 20`.
 6. Observe accepted events in the dashboard and raw blobs/checkpoints in local Azurite. If a partition's archive or inbox write fails, it blocks checkpoint advancement; restore the local service and restart the consumer.

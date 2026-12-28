@@ -9,3 +9,6 @@ local.settings.json
 *.log
 .DS_Store
 .pytest_cache/
+node_modules/
+dist/
+*.egg-info/
