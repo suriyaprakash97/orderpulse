@@ -36,7 +36,7 @@ const base=process.env.ORDERPULSE_BASE || 'http://127.0.0.1:18380/';
  await page.locator('#tenant').selectOption('');
  if(process.env.ORDERPULSE_SCREENSHOT){await page.setViewportSize({width:1440,height:1580});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.env.ORDERPULSE_SCREENSHOT});}
  await page.setViewportSize({width:390,height:844});
- 
+
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(external,[]);
