@@ -8,11 +8,11 @@ if out.exists():
 out.mkdir(parents=True)
 for name in ("app.js","style.css","index.html"):
     shutil.copy(root/"orderpulse"/"static"/name,out/name)
-for name in ("worker.js","transport.js"):
+for name in ("worker.js","transport.js","staticwebapp.config.json"):
     shutil.copy(root/"web_demo"/name,out/name)
 p=out/"index.html"
 s=p.read_text().replace('href="/style.css"','href="./style.css"').replace('src="/app.js"','src="./transport.js" defer></script><script src="./app.js"')
-s=s.replace("LOCAL MODE · ₹0 CLOUD","BROWSER MODE · ₹0 CLOUD").replace("REAL LOCAL PROCESSING","REAL PYTHON / SQLITE IN BROWSER").replace("Durable inbox","Session inbox").replace("Local architecture lab","Public browser architecture lab").replace("SQLite WAL · versioned snapshots · rebuildable read models · no Azure credentials · no external services","Python (WebAssembly) · session-only SQLite · synthetic data · no Azure resources. Reload resets the lab.").replace("Ready. Generate a scenario to begin.","Starting the Python runtime. Initial download can take a moment.").replace("Connecting…","Loading Python…")
+s=s.replace("LOCAL MODE · ₹0 CLOUD","BROWSER MODE · FREE HOSTING").replace("REAL LOCAL PROCESSING","REAL PYTHON / SQLITE IN BROWSER").replace("Durable inbox","Session inbox").replace("Local architecture lab","Public browser architecture lab").replace("SQLite WAL · versioned snapshots · rebuildable read models · no Azure credentials · no external services","Python (WebAssembly) · session-only SQLite · synthetic data · no paid backend services. Reload resets the lab.").replace("Ready. Generate a scenario to begin.","Starting the Python runtime. Initial download can take a moment.").replace("Connecting…","Loading Python…")
 s=s.replace('<span id="clock"','<a class="tag" href="https://github.com/" id="source-link" hidden>Source</a><span id="clock"') if False else s
 p.write_text(s)
 p=out/"app.js"

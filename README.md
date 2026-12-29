@@ -1,20 +1,20 @@
 # OrderPulse — resilient retail data platform
 
-A hands-on architecture showcase for a fictional omnichannel retailer. Demonstrate reliable ingestion, data quality, idempotency, failure recovery and rebuildable business projections **with zero Azure account usage**.
+A hands-on architecture showcase for a fictional omnichannel retailer. Demonstrate reliable ingestion, data quality, idempotency, failure recovery and rebuildable business projections **without paid Azure compute or storage**.
 
-> This is an original synthetic portfolio project, not a production deployment or a client system. No real customer data or credentials are required. Azure deployment is deliberately disabled from the demo workflow.
+> This is an original synthetic portfolio project, not a production deployment or a client system. No real customer data or credentials are required. Deployment is limited to Azure Static Web Apps Free hosting. The production-style Azure backend blueprint is deliberately not provisioned.
 
 ![OrderPulse dashboard showing synthetic events, pipeline health, replay and business projections](docs/preview.png)
 
 ## Interactive browser showcase
 
-**[Open the live OrderPulse architecture lab](https://suriyaprakash97.github.io/orderpulse/)**
+**[Open the live Azure-hosted OrderPulse architecture lab](https://delightful-moss-089093610.5.azurestaticapps.net/)**
 
-The public demo is deployed by GitHub Pages. It runs the same Python event contract, transactional SQLite store, deduplication, quarantine and replay code using Pyodide (WebAssembly) in a dedicated browser worker. This is actual local processing, not a prerecorded dashboard or a JavaScript approximation. Each visitor has an isolated, synthetic in-memory filesystem; refreshing resets the lab. No Azure resources or multi-user server operate behind the demo.
+The primary public demo is deployed on Azure Static Web Apps, Free plan, from this GitHub repository using GitHub Actions. The earlier [GitHub Pages build](https://suriyaprakash97.github.io/orderpulse/) is retained as a manual fallback. Both versions run the same Python event contract, transactional SQLite store, deduplication, quarantine and replay code using Pyodide (WebAssembly) in a dedicated browser worker. This is actual local processing, not a prerecorded dashboard or a JavaScript approximation. Each visitor has an isolated, synthetic in-memory filesystem; refreshing resets the lab. Azure hosts only the static assets; no paid Azure compute, Event Hubs, storage account, database or multi-user server operates behind the demo.
 
-The browser downloads the pinned Pyodide runtime from its CDN. The first visit can take a moment. For durable restart recovery, offline operation and local API access, run the Python HTTP application below instead. The public demo is not a live Azure deployment; its p95 is a browser-local observation, not a cloud benchmark.
+The browser downloads the pinned Pyodide runtime from its CDN. The first visit can take a moment. For durable restart recovery, offline operation and local API access, run the Python HTTP application below instead. The public demo is a real Azure-hosted static application, not a deployed backend reference architecture; its p95 is a browser-local observation, not a cloud benchmark.
 
-Build locally: `python scripts/build_web.py`, then `python -m http.server 8000 --directory dist/site` and open http://127.0.0.1:8000. The Pages workflow runs the Python tests, assembles this static artifact and deploys it; it does not provision cloud infrastructure.
+Build locally: `python scripts/build_web.py`, then `python -m http.server 8000 --directory dist/site` and open http://127.0.0.1:8000. The Azure workflow runs the Python tests, assembles this static artifact and uploads it to the existing Free-tier Static Web App with its repository-scoped deployment secret. It does not provision other Azure infrastructure. The GitHub Pages workflow remains available for manual fallback. No Functions API is configured.
 
 ## Run in 30 seconds
 
@@ -71,7 +71,7 @@ tests/           Standard-library unit and integration tests
 azure_lab/       Optional Event Hubs/Azurite bridge and local Functions adapter
 infra/           Bicep starter blueprint (compile/review only; no deploy workflow)
 docs/            Architecture, trade-offs, presentation walkthrough, workload/cost model
-.github/         Test CI and static GitHub Pages workflow (no Azure credentials)
+.github/         Test CI, Azure Static Web Apps deployment and manual Pages fallback
 web_demo/        Browser worker and request transport
 scripts/         Builds public demo from shared Python/UI source
 ```

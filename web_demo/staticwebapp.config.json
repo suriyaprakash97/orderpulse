@@ -1,0 +1,12 @@
+{
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY"
+  },
+  "mimeTypes": {
+    ".js": "text/javascript",
+    ".zip": "application/zip",
+    ".wasm": "application/wasm"
+  }
+}
