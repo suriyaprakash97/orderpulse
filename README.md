@@ -2,9 +2,19 @@
 
 A hands-on architecture showcase for a fictional omnichannel retailer. Demonstrate reliable ingestion, data quality, idempotency, failure recovery and rebuildable business projections **with zero Azure account usage**.
 
-> This is an original synthetic portfolio project, not a production deployment or a client system. No real customer data or credentials are required. Cloud deployment is deliberately disabled from the demo workflow.
+> This is an original synthetic portfolio project, not a production deployment or a client system. No real customer data or credentials are required. Azure deployment is deliberately disabled from the demo workflow.
 
 ![OrderPulse dashboard showing synthetic events, pipeline health, replay and business projections](docs/preview.png)
+
+## Interactive browser showcase
+
+**[Open the live OrderPulse architecture lab](https://suriyaprakash97.github.io/orderpulse/)**
+
+The public demo is deployed by GitHub Pages. It runs the same Python event contract, transactional SQLite store, deduplication, quarantine and replay code using Pyodide (WebAssembly) in a dedicated browser worker. This is actual local processing, not a prerecorded dashboard or a JavaScript approximation. Each visitor has an isolated, synthetic in-memory filesystem; refreshing resets the lab. No Azure resources or multi-user server operate behind the demo.
+
+The browser downloads the pinned Pyodide runtime from its CDN. The first visit can take a moment. For durable restart recovery, offline operation and local API access, run the Python HTTP application below instead. The public demo is not a live Azure deployment; its p95 is a browser-local observation, not a cloud benchmark.
+
+Build locally: `python scripts/build_web.py`, then `python -m http.server 8000 --directory dist/site` and open http://127.0.0.1:8000. The Pages workflow runs the Python tests, assembles this static artifact and deploys it; it does not provision cloud infrastructure.
 
 ## Run in 30 seconds
 
@@ -35,7 +45,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q orderpulse azure_lab tests
 ```
 
-The tests cover malformed contracts, amount validation, duplicate and version conflicts, correction lineage, out-of-order snapshots, paused/restarted processing, rollback on database failure, replay equivalence, tenant key isolation, stock exposure and the local HTTP flow. Tenant filter is a demo view, not a production security control.
+The tests also exercise the browser bridge and cover malformed contracts, amount validation, duplicate and version conflicts, correction lineage, out-of-order snapshots, paused/restarted processing, rollback on database failure, replay equivalence, tenant key isolation, stock exposure and the local HTTP flow. Tenant filter is a demo view, not a production security control.
 
 **Browser verification:** a separate Chromium/Playwright check exercised pause, queue, resume, duplicate/invalid injection, correction, replay, tenant selector, mobile layout, and absence of external browser requests. To rerun, install Playwright locally (`npm install --no-save playwright`, then `npx playwright install chromium`), start a fresh DB at port 18380 with `python -m orderpulse --db data/browser-test.sqlite --port 18380 --seed`, and in another terminal run `node tests/browser.cjs`. Use a new DB path on each run; this test expects exactly 40 initial orders.
 
@@ -61,7 +71,9 @@ tests/           Standard-library unit and integration tests
 azure_lab/       Optional Event Hubs/Azurite bridge and local Functions adapter
 infra/           Bicep starter blueprint (compile/review only; no deploy workflow)
 docs/            Architecture, trade-offs, presentation walkthrough, workload/cost model
-.github/         Local test CI definition (no Azure credential or deploy action)
+.github/         Test CI and static GitHub Pages workflow (no Azure credentials)
+web_demo/        Browser worker and request transport
+scripts/         Builds public demo from shared Python/UI source
 ```
 
 The Bicep template is a starting point, not a production landing zone. Deploying cloud resources costs money; it must be explicitly reviewed and authorized before any live deployment. Production auth, private networking, Postgres, Functions scaling and monitoring are design extensions, not working cloud services in this sample.
