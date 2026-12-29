@@ -1,6 +1,6 @@
 /* Pinned Python runtime; all customer-free synthetic events are processed locally. */
 "use strict";
-const root="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const root=new URL("./runtime/",self.location.href).href;
 let py, demo, timer;
 const ready=(async()=>{
   importScripts(root+"pyodide.js");

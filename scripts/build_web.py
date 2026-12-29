@@ -1,6 +1,7 @@
-"""Assemble a GitHub Pages artifact from the shared Python and dashboard source."""
+"""Assemble a self-contained static deployment artifact from shared source."""
 from pathlib import Path
-import shutil, zipfile
+import shutil, zipfile, hashlib, base64, io, tarfile
+from urllib.request import urlopen
 root=Path(__file__).resolve().parents[1]
 out=root/"dist"/"site"
 if out.exists():
@@ -26,4 +27,20 @@ with zipfile.ZipFile(out/"orderpulse.zip","w",zipfile.ZIP_DEFLATED) as z:
     for name in ("__init__.py","contracts.py","demo.py","store.py","browser_demo.py"):
         z.write(root/"orderpulse"/name,"orderpulse/"+name)
 (out/".nojekyll").touch()
+# Bundle the immutable public runtime at build time, not in the visitor's browser.
+# Verify the npm release and SQLite wheel against their pinned published digests.
+runtime=out/"runtime"
+runtime.mkdir()
+def download(url):
+    with urlopen(url,timeout=90) as response:
+        return response.read()
+archive=download("https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz")
+assert base64.b64encode(hashlib.sha512(archive).digest()).decode()=="RUSVJlhQdfWfgO9hVHCiXoG+nVZQRS5D9FzgpLJ/VcgGBLSAKoPL8kTiOikxbHQm1kRISeWUBdulEgO26qpSRA==", "Unexpected Pyodide archive hash"
+with tarfile.open(fileobj=io.BytesIO(archive),mode="r:gz") as tar:
+    for name in ("pyodide.js","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json","package.json","README.md","pyodide.js.map"):
+        (runtime/name).write_bytes(tar.extractfile("package/"+name).read())
+wheel_name="sqlite3-1.0.0-cp312-cp312-pyodide_2024_0_wasm32.whl"
+wheel=download("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"+wheel_name)
+assert hashlib.sha256(wheel).hexdigest()=="43061928762b03482676a1e11dcef99a003148e59fe914b6a3e41180c382cfc3", "Unexpected SQLite wheel hash"
+(runtime/wheel_name).write_bytes(wheel)
 print(out)
